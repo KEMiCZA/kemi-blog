@@ -1,157 +1,129 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import { createReader } from "@keystatic/core/reader";
-import keystaticConfig from "../../keystatic.config";
+import Layout from '../layouts/Layout.astro';
+import NfoSectionHeader from '../components/NfoSectionHeader.astro';
+import { getSortedBlogPosts, formatIsoDate } from '../lib/content';
+import { siteData } from '../data/site';
+import { HOME_ASCII_BANNER } from '../data/nfo-art';
 
-const reader = createReader(process.cwd(), keystaticConfig);
-const bio = await reader.singletons.bio.read();
-
-const postsSlugs = await reader.collections.posts.list();
-const latestPostsSlugs = postsSlugs.slice(0, 3);
-const latestPosts = await Promise.all(
-    latestPostsSlugs.map(async (slug) => {
-        const post = await reader.collections.posts.read(slug);
-        return { slug, ...post };
-    }),
-);
+const latestPosts = (await getSortedBlogPosts()).slice(0, 3);
 ---
 
-<Layout title="Home // kemicza">
-    <section class="mb-12">
-        <div
-            class="border-2 border-accent-secondary/50 p-6 bg-card shadow-[0_0_15px_rgba(217,0,255,0.2)] hover:border-accent-primary transition-colors"
-        >
-            <p class="mb-4 text-xl">
-                <span class="text-accent-secondary">$</span> .model tiny
-            </p>
-            <h2 class="text-4xl md:text-6xl mb-6 text-accent-primary">
-                Hello, I'm {bio?.name || "Developer"}.
-            </h2>
-            <p
-                class="text-xl md:text-2xl mb-8 text-terminal-text min-h-[3.5rem] md:min-h-[2rem]"
-            >
-                <span
-                    class="typing-effect"
-                    data-text={`${bio?.role || "(ヘ･_･)ヘ┳━┳"}`}></span><span
-                    class="typing-cursor"></span>
-            </p>
+<Layout title={`${siteData.brand} — ${siteData.headline}`}>
+  <section class="mb-14 nfo-card p-6 sm:p-8">
+    <div class="nfo-only nfo-banner-wrap mb-3" aria-hidden="true">
+      <pre class="nfo-ascii-banner">{HOME_ASCII_BANNER}</pre>
+    </div>
+    <p class="font-mono text-xs sm:text-sm text-nfo-text-dim mb-4 tracking-wide">
+      <span class="text-nfo-accent">$</span> .model tiny
+    </p>
+    <h1 class="font-mono text-3xl sm:text-4xl md:text-5xl font-bold text-nfo-heading mb-3 leading-tight">
+      {siteData.name}
+    </h1>
+    <p class="font-mono text-sm sm:text-base text-nfo-accent mb-5">
+      {siteData.headline}
+    </p>
+    <p class="text-base sm:text-lg text-nfo-text-muted leading-relaxed max-w-[64ch] mb-7">
+      {siteData.heroIntro}
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="/blog" class="nfo-btn-primary" data-astro-prefetch>
+        Read Blog
+      </a>
+      <a href="/cv" class="nfo-btn-secondary" data-astro-prefetch>
+        View CV
+      </a>
+      <a href="/projects" class="nfo-btn-secondary" data-astro-prefetch>
+        Projects
+      </a>
+    </div>
+  </section>
 
-            <script>
-                function initTyping() {
-                    const elements =
-                        document.querySelectorAll(".typing-effect");
-                    elements.forEach((el) => {
-                        const text = el.getAttribute("data-text") || "";
-                        let i = 0;
-                        el.textContent = "";
-                        const speed = 50; // milliseconds per character
-
-                        function type() {
-                            if (i < text.length) {
-                                el.textContent += text.charAt(i);
-                                i++;
-                                setTimeout(type, speed);
-                            }
-                        }
-
-                        type();
-                    });
-                }
-
-                // Initialize on load
-                document.addEventListener("DOMContentLoaded", initTyping);
-
-                // Support Astro view transitions
-                document.addEventListener("astro:page-load", initTyping);
-            </script>
-
-            <div class="flex gap-4">
-                <a
-                    href="/projects"
-                    class="bg-accent-primary text-terminal-bg px-4 py-2 font-bold hover:bg-accent-secondary hover:text-terminal-bg transition-colors no-underline"
-                >
-                    > VIEW_PROJECTS
-                </a>
-                <a
-                    href="/about"
-                    class="border border-accent-secondary px-4 py-2 text-accent-secondary hover:bg-accent-secondary hover:text-terminal-bg transition-colors no-underline"
-                >
-                    > READ_BIO
-                </a>
-            </div>
+  <div class="grid gap-12 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start">
+    <section class="min-w-0">
+      <div class="home-posts-header flex items-baseline justify-between gap-4 border-b border-nfo-border mb-5 pb-2">
+        <div class="nfo-only w-full">
+          <NfoSectionHeader label="LATEST_POSTS" />
         </div>
+        <h2 class="clean-only font-mono text-sm font-bold uppercase tracking-[0.08em] text-nfo-heading">
+          [ LATEST_POSTS ]
+        </h2>
+        <a href="/blog" class="home-posts-all-link font-mono text-xs text-nfo-text-muted hover:text-nfo-accent no-underline shrink-0" data-astro-prefetch>
+          All posts &rarr;
+        </a>
+      </div>
+
+      {latestPosts.length > 0 ? (
+        <ul class="space-y-5">
+          {latestPosts.map((post) => {
+            const isoDate = formatIsoDate(post.data.publishedDate);
+            return (
+              <li class="border-b border-nfo-border-subtle pb-4 last:border-b-0 last:pb-0">
+                <time datetime={isoDate} class="block font-mono text-xs text-nfo-text-dim tabular-nums mb-1">
+                  {isoDate}
+                </time>
+                <a
+                  href={`/blog/${post.id}`}
+                  data-astro-prefetch
+                  class="font-mono text-base font-semibold text-nfo-heading hover:text-nfo-accent no-underline block mb-1"
+                >
+                  {post.data.title}
+                </a>
+                {post.data.description && (
+                  <p class="text-sm text-nfo-text-muted leading-relaxed">
+                    {post.data.description}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p class="font-mono text-sm text-nfo-text-muted">No posts published yet.</p>
+      )}
     </section>
 
-    <div class="grid md:grid-cols-2 gap-8">
-        <section>
-            <h3
-                class="text-2xl border-b border-terminal-dim mb-4 pb-2 text-accent-secondary"
-            >
-                > LATEST_LOGS
-            </h3>
-            <ul class="space-y-4">
-                {
-                    latestPosts.length > 0 ? (
-                        latestPosts.map((post) => (
-                            <li class="group">
-                                <span class="text-terminal-dim mr-2">
-                                    [{post?.publishedDate || "DATE_UNKNOWN"}]
-                                </span>
-                                <a
-                                    href={`/blog/${post.slug}`}
-                                    class="text-xl text-terminal-text group-hover:bg-accent-secondary group-hover:text-terminal-bg px-1 no-underline"
-                                >
-                                    {post?.title}
-                                </a>
-                            </li>
-                        ))
-                    ) : (
-                        <li class="text-terminal-dim">No logs found...</li>
-                    )
-                }
-            </ul>
-        </section>
-
-        <section>
-            <h3
-                class="text-2xl border-b border-terminal-dim mb-4 pb-2 text-accent-secondary"
-            >
-                > SYSTEM_STATS
-            </h3>
-            <div class="font-mono text-sm space-y-2 text-terminal-text">
-                <div
-                    class="flex justify-between border-b border-terminal-dim/30 pb-1"
-                >
-                    <span class="text-accent-primary">UPTIME:</span>
-                    <span>99.99%</span>
-                </div>
-                <div
-                    class="flex justify-between border-b border-terminal-dim/30 pb-1"
-                >
-                    <span class="text-accent-primary">STACK:</span>
-                    <span>ASTRO, REACT, TAILWIND</span>
-                </div>
-                <div
-                    class="flex justify-between border-b border-terminal-dim/30 pb-1"
-                >
-                    <span class="text-accent-primary">CMS:</span>
-                    <span>KEYSTATIC</span>
-                </div>
-                <div class="mt-4">
-                    <div
-                        class="w-full bg-terminal-dim/30 h-4 relative border border-terminal-dim"
-                    >
-                        <div
-                            class="absolute top-0 left-0 h-full bg-accent-secondary w-[85%] animate-pulse"
-                        >
-                        </div>
-                        <span
-                            class="absolute top-0 left-0 w-full text-center text-xs text-terminal-bg font-bold mix-blend-hard-light"
-                            >COFFEE_LEVEL: 85%</span
-                        >
-                    </div>
-                </div>
-            </div>
-        </section>
-    </div>
+    <section class="min-w-0">
+      <NfoSectionHeader label="OVERVIEW" />
+      <div class="nfo-table nfo-table--leaders">
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Handle</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val font-mono text-sm">{siteData.brand}</span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Location</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">{siteData.location}</span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Focus</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">.NET, Azure, Integrations</span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Site Stack</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">Astro 7, Tailwind v4, Shiki</span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Resume</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">
+            <a href="/cv" class="no-underline hover:underline" data-astro-prefetch>
+              Print-ready CV &rarr;
+            </a>
+          </span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Code</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">
+            <a href="https://github.com/KEMiCZA" target="_blank" rel="noopener noreferrer" class="no-underline hover:underline">
+              github.com/KEMiCZA &#8599;
+            </a>
+          </span>
+        </div>
+      </div>
+    </section>
+  </div>
 </Layout>

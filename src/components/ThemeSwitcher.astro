@@ -1,0 +1,117 @@
+---
+const layouts = [
+  { id: 'clean', label: 'Clean' },
+  { id: 'nfo', label: '.NFO' },
+] as const;
+
+const themes = [
+  { id: 'nfo-amber', label: 'Amber', swatch: '#d99b26' },
+  { id: 'nfo-paper', label: 'Paper', swatch: '#f6f4ef' },
+  { id: 'nfo-ghost', label: 'Ghost', swatch: '#4ade80' },
+] as const;
+---
+
+<aside
+  class="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-50 no-print theme-switcher max-w-[calc(100vw-1.5rem)] flex-wrap justify-end"
+  aria-label="Layout and theme preview switcher"
+>
+  <div class="inline-flex items-center gap-1" role="group" aria-label="Layout mode">
+    {layouts.map((layout) => (
+      <button
+        type="button"
+        class="theme-switcher-btn"
+        data-layout-value={layout.id}
+        aria-pressed="false"
+      >
+        <span>{layout.label}</span>
+      </button>
+    ))}
+  </div>
+
+  <span class="theme-switcher-sep" aria-hidden="true"></span>
+
+  <div class="inline-flex items-center gap-1" role="group" aria-label="Color theme">
+    {themes.map((theme) => (
+      <button
+        type="button"
+        class="theme-switcher-btn"
+        data-theme-value={theme.id}
+        aria-pressed="false"
+      >
+        <span
+          class="theme-swatch"
+          style={`background-color: ${theme.swatch};`}
+          aria-hidden="true"
+        ></span>
+        <span>{theme.label}</span>
+      </button>
+    ))}
+  </div>
+</aside>
+
+<script>
+  const VALID_THEMES = ['nfo-amber', 'nfo-paper', 'nfo-ghost'] as const;
+  const VALID_LAYOUTS = ['clean', 'nfo'] as const;
+  const THEME_KEY = 'kemicza-theme';
+  const LAYOUT_KEY = 'kemicza-layout';
+
+  function syncButtons(activeTheme: string, activeLayout: string) {
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-value]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.themeValue === activeTheme));
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-layout-value]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.layoutValue === activeLayout));
+    });
+  }
+
+  function applyTheme(theme: string) {
+    const resolved = (VALID_THEMES as readonly string[]).includes(theme)
+      ? theme
+      : 'nfo-amber';
+    document.documentElement.dataset.theme = resolved;
+    try {
+      localStorage.setItem(THEME_KEY, resolved);
+    } catch {
+      // Ignore storage failures
+    }
+    syncButtons(resolved, document.documentElement.dataset.layout || 'nfo');
+  }
+
+  function applyLayout(layout: string) {
+    const resolved = (VALID_LAYOUTS as readonly string[]).includes(layout)
+      ? layout
+      : 'nfo';
+    document.documentElement.dataset.layout = resolved;
+    try {
+      localStorage.setItem(LAYOUT_KEY, resolved);
+    } catch {
+      // Ignore storage failures
+    }
+    syncButtons(document.documentElement.dataset.theme || 'nfo-amber', resolved);
+  }
+
+  function initSwitcher() {
+    const currentTheme = document.documentElement.dataset.theme || 'nfo-amber';
+    const currentLayout = document.documentElement.dataset.layout || 'nfo';
+    syncButtons(currentTheme, currentLayout);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-value]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.themeValue || 'nfo-amber');
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-layout-value]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        applyLayout(btn.dataset.layoutValue || 'nfo');
+      });
+    });
+  }
+
+  initSwitcher();
+  document.addEventListener('astro:page-load', initSwitcher);
+</script>

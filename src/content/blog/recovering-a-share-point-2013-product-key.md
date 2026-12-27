@@ -1,10 +1,11 @@
 ---
 title: Recovering a SharePoint 2013 Product Key
 publishedDate: 2015-12-31
-description: Powershell script for recovering an SharePoint 2013 product key
+description: PowerShell script to decode the installed SharePoint 2013 product key from the Windows registry.
+tags: ["SharePoint", "PowerShell"]
 ---
-Have you ever needed to recover your SharePoint product key?\
-No worries, just use this PowerShell script to retrieve it again ;)
+
+SharePoint 2013 stores its product key as a base-24 encoded binary blob in the `DigitalProductId` registry value under `HKLM:\SOFTWARE\Microsoft\Office\15.0\Registration\{90150000-110D-0000-1000-0000000FF1CE}` starting at byte offset `808`. Run this PowerShell script directly on a SharePoint 2013 server to decode it back into a 25-character key:
 
 ```powershell
 function Get-SP2013ProductKey {
@@ -45,5 +46,3 @@ Get-SP2013ProductKey
 
 PAUSE
 ```
-
-Stay tuned for more updates on my projects and code snippets!

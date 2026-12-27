@@ -1,82 +1,111 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import { createReader } from "@keystatic/core/reader";
-import keystaticConfig from "../../../keystatic.config";
-import BlogRenderer from "../../components/BlogRenderer";
-import { getHighlighter } from "../../lib/highlighter";
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import {
+  getSortedBlogPosts,
+  formatIsoDate,
+  estimateReadingTime,
+  type BlogEntry,
+} from '../../lib/content';
 
-const { slug } = Astro.params;
-
-// Generate static paths for all posts
 export async function getStaticPaths() {
-    const reader = createReader(process.cwd(), keystaticConfig);
-    const posts = await reader.collections.posts.list();
-    return posts.map((slug) => ({ params: { slug } }));
+  const posts = await getSortedBlogPosts();
+  return posts.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
 }
 
-const reader = createReader(process.cwd(), keystaticConfig);
-if (!slug) throw new Error("Slug not found");
-const post = await reader.collections.posts.read(slug);
-if (!post) throw new Error("Post not found");
-const content = await post.content();
+interface Props {
+  entry: BlogEntry;
+  prevPost: BlogEntry | null;
+  nextPost: BlogEntry | null;
+}
 
-const highlighter = await getHighlighter();
-
-const processContent = async (nodes: any[]): Promise<any[]> => {
-    return await Promise.all(
-        nodes.map(async (node) => {
-            if (node.type === "code") {
-                const code = node.children[0].text;
-                const lang = node.language || "text";
-                const html = highlighter.codeToHtml(code, {
-                    lang,
-                    theme: "synthwave-84",
-                });
-                return { ...node, highlightedCode: html, rawCode: code };
-            }
-            if (node.children) {
-                return {
-                    ...node,
-                    children: await processContent(node.children),
-                };
-            }
-            return node;
-        }),
-    );
-};
-
-const processedContent = await processContent(content);
+const { entry, prevPost, nextPost } = Astro.props;
+const { Content } = await render(entry);
+const isoDate = formatIsoDate(entry.data.publishedDate);
+const readingTime = estimateReadingTime(entry.body);
 ---
 
-<Layout title={`${post.title} // kemicza`}>
-    <article class="max-w-3xl mx-auto">
-        <header class="mb-8 border-b border-terminal-dim pb-8">
-            <div class="text-sm text-terminal-dim mb-2 flex justify-between">
-                <span>DATE: {post.publishedDate}</span>
-                <a href="/blog" class="hover:text-white"
-                    >&lt;&lt; BACK_TO_LOGS</a
-                >
-            </div>
-            <h1
-                class="text-3xl md:text-5xl font-bold mb-4 glitch"
-                data-text={post.title}
-            >
-                {post.title}
-            </h1>
-            {
-                post.description && (
-                    <p class="text-xl opacity-80 italic">
-                        "{post.description}"
-                    </p>
-                )
-            }
-        </header>
-
-        <div
-            class="prose prose-invert prose-lg prose-p:text-terminal-text prose-headings:text-terminal-text prose-a:text-terminal-text prose-code:text-yellow-300 prose-pre:bg-gray-900 prose-pre:border prose-pre:border-terminal-dim max-w-none leading-loose tracking-wide"
-        >
-            <BlogRenderer document={processedContent} client:load />
+<Layout
+  title={`${entry.data.title} — kemicza`}
+  description={entry.data.description || undefined}
+>
+  <article class="min-w-0 max-w-[68ch] mx-auto">
+    <header class="mb-8 pb-6 border-b border-nfo-border">
+      <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-nfo-text-muted mb-5 no-print">
+        <a href="/blog" class="text-nfo-accent hover:text-nfo-accent-hover no-underline" data-astro-prefetch>
+          &larr; Back to Blog
+        </a>
+        <div class="flex items-center gap-3 tabular-nums">
+          <time datetime={isoDate}>{isoDate}</time>
+          <span aria-hidden="true">&middot;</span>
+          <span>{readingTime}</span>
         </div>
-    </article>
+      </div>
+
+      <h1 class="font-mono text-2xl sm:text-3xl md:text-4xl font-bold text-nfo-heading leading-tight mb-4">
+        {entry.data.title}
+      </h1>
+
+      {entry.data.description && (
+        <p class="text-base sm:text-lg text-nfo-text-muted leading-relaxed mb-4">
+          {entry.data.description}
+        </p>
+      )}
+
+      {entry.data.tags.length > 0 && (
+        <div class="flex flex-wrap gap-1.5">
+          {entry.data.tags.map((tag) => (
+            <span class="nfo-tag">{tag}</span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <div class="prose-nfo min-w-0">
+      <Content />
+    </div>
+
+    {(prevPost || nextPost) && (
+      <nav
+        aria-label="Post navigation"
+        class="no-print mt-12 pt-6 border-t border-nfo-border grid gap-4 sm:grid-cols-2"
+      >
+        <div class="min-w-0">
+          {prevPost && (
+            <a
+              href={`/blog/${prevPost.id}`}
+              data-astro-prefetch
+              class="nfo-card-interactive block p-4 no-underline h-full"
+            >
+              <span class="block font-mono text-xs text-nfo-text-dim mb-1">&larr; Older</span>
+              <span class="block font-mono text-sm font-semibold text-nfo-heading leading-snug">
+                {prevPost.data.title}
+              </span>
+            </a>
+          )}
+        </div>
+        <div class="min-w-0 sm:text-right">
+          {nextPost && (
+            <a
+              href={`/blog/${nextPost.id}`}
+              data-astro-prefetch
+              class="nfo-card-interactive block p-4 no-underline h-full"
+            >
+              <span class="block font-mono text-xs text-nfo-text-dim mb-1">Newer &rarr;</span>
+              <span class="block font-mono text-sm font-semibold text-nfo-heading leading-snug">
+                {nextPost.data.title}
+              </span>
+            </a>
+          )}
+        </div>
+      </nav>
+    )}
+  </article>
 </Layout>
-```

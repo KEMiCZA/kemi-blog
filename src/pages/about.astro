@@ -1,89 +1,71 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import { createReader } from "@keystatic/core/reader";
-import keystaticConfig from "../../keystatic.config";
-import { DocumentRenderer } from "@keystatic/core/renderer";
-
-const reader = createReader(process.cwd(), keystaticConfig);
-const bio = await reader.singletons.bio.read();
-const about = bio ? await bio.about() : null;
+import Layout from '../layouts/Layout.astro';
+import NfoSectionHeader from '../components/NfoSectionHeader.astro';
+import { siteData } from '../data/site';
 ---
 
-<Layout title="Bio // kemicza">
-    <section class="max-w-3xl">
-        <h2
-            class="text-3xl mb-6 border-b border-accent-secondary pb-2 inline-block text-accent-secondary"
-        >
-            > WHOAMI
-        </h2>
+<Layout
+  title="About — kemicza"
+  description={`About ${siteData.name}, ${siteData.headline} based in ${siteData.location}.`}
+>
+  <section class="min-w-0">
+    <NfoSectionHeader as="h1" label="ABOUT" />
 
-        {
-            bio ? (
-                <div class="space-y-6">
-                    <div class="grid md:grid-cols-[1fr_2fr] gap-8">
-                        <div class="border border-terminal-dim p-4 h-fit bg-card">
-                            <div class="bg-terminal-dim/20 aspect-square flex items-center justify-center mb-4 border border-terminal-dim/50">
-                                <span class="text-6xl animate-pulse">👾</span>
-                            </div>
-                            <h3 class="text-xl font-bold mb-2 text-accent-primary">
-                                {bio.name}
-                            </h3>
-                            <p class="text-terminal-text/70 mb-4 border-b border-terminal-dim pb-2">
-                                {bio.role}
-                            </p>
+    <div class="grid gap-8 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] items-start">
+      <div class="nfo-table nfo-table--leaders">
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Name</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val font-semibold">{siteData.name}</span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Role</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">{siteData.headline}</span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Location</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">{siteData.location}</span>
+        </div>
+        {siteData.socials.map((link) => (
+          <div class="nfo-table-row">
+            <span class="nfo-table-key">{link.label}</span>
+            <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+            <span class="nfo-table-val">
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+                class="no-underline hover:underline"
+              >
+                {link.display}
+              </a>
+            </span>
+          </div>
+        ))}
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">CV</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">
+            <a href="/cv" class="no-underline hover:underline" data-astro-prefetch>
+              View / Print PDF &rarr;
+            </a>
+          </span>
+        </div>
+      </div>
 
-                            <div class="flex flex-col gap-2 text-sm">
-                                {bio.socials?.github && (
-                                    <a
-                                        href={bio.socials.github}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="hover:text-accent-primary"
-                                    >
-                                        github.exe
-                                    </a>
-                                )}
-                                {bio.socials?.twitter && (
-                                    <a
-                                        href={bio.socials.twitter}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="hover:text-accent-primary"
-                                    >
-                                        twitter.exe
-                                    </a>
-                                )}
-                                {bio.socials?.linkedin && (
-                                    <a
-                                        href={bio.socials.linkedin}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="hover:text-accent-primary"
-                                    >
-                                        linkedin.exe
-                                    </a>
-                                )}
-                                {bio.socials?.email && (
-                                    <a
-                                        href={`mailto:${bio.socials.email}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="hover:text-accent-primary"
-                                    >
-                                        email.exe
-                                    </a>
-                                )}
-                            </div>
-                        </div>
+      <div class="prose-nfo min-w-0">
+        {siteData.aboutParagraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
 
-                        <div class="prose prose-invert prose-p:text-terminal-text prose-headings:text-accent-primary prose-a:text-accent-secondary max-w-none">
-                            <DocumentRenderer document={about} />
-                        </div>
-                    </div>
-                </div>
-            ) : (
-                <p>Bio data corrupt or missing. Please initialize via CMS.</p>
-            )
-        }
-    </section>
+        <div class="pt-4">
+          <a href="/cv" class="nfo-btn-primary" data-astro-prefetch>
+            Open Print-Ready CV
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 </Layout>

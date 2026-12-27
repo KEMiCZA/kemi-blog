@@ -1,0 +1,179 @@
+/* =========================================================================
+ * Theme: nfo-paper (Modern Light Man-Page / Archival Technical Manual)
+ * Warm archival paper, crisp ink-black typography, delicate drafting grid,
+ * single cobalt blueprint accent (#1d4ed8).
+ * ========================================================================= */
+
+:root[data-theme="nfo-paper"] {
+  color-scheme: light;
+
+  /* Core archival paper & ink palette */
+  --nfo-bg: #f6f4ef;
+  --nfo-surface: #fcfbf8;
+  --nfo-surface-elevated: #ece8de;
+  --nfo-text: #18181b;
+  --nfo-text-muted: #4d4d56;
+  --nfo-text-dim: #63636c;
+  --nfo-heading: #111113;
+
+  /* Single cobalt blueprint accent */
+  --nfo-accent: #1d4ed8;
+  --nfo-accent-hover: #1e40af;
+  --nfo-accent-fg: #ffffff;
+
+  /* Archival hairline & press-ink rules */
+  --nfo-border: #d4cfc3;
+  --nfo-border-strong: #18181b;
+  --nfo-border-subtle: #e4dfd3;
+
+  /* Code blocks (paired with Shiki github-light) */
+  --nfo-code-bg: #efece4;
+  --nfo-code-header-bg: #e5e0d4;
+  --nfo-inline-code-bg: #eae5d9;
+  --nfo-inline-code-text: #18181b;
+
+  /* Scrollbars & selection */
+  --nfo-scrollbar-thumb: #71717a;
+  --nfo-scrollbar-track: #e8e4da;
+  --nfo-selection-bg: #1d4ed8;
+  --nfo-selection-text: #ffffff;
+
+  /* Typography */
+  --nfo-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --nfo-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Structural geometry */
+  --nfo-radius: 1px;
+  --nfo-section-border-style: 1.5px solid #18181b;
+  --nfo-table-pad-y: 0.6rem;
+  --nfo-table-pad-x: 0.875rem;
+}
+
+/* =========================================================================
+ * Screen-only editorial overrides (keeps @media print pure white & clean)
+ * ========================================================================= */
+
+@media screen {
+  :root[data-theme="nfo-paper"] body {
+    background-color: var(--nfo-bg);
+    background-image:
+      linear-gradient(to right, rgba(24, 24, 27, 0.032) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(24, 24, 27, 0.032) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+  }
+
+  /* Crisp press-ink rule on primary site masthead */
+  :root[data-theme="nfo-paper"] header.site-header {
+    border-bottom-width: 1.5px;
+  }
+
+  /* Archival card stock with restrained top ink rule & soft paper lift */
+  :root[data-theme="nfo-paper"] .nfo-card {
+    border-top: 2px solid var(--nfo-border-strong);
+    box-shadow:
+      0 1px 0 rgba(24, 24, 27, 0.05),
+      0 6px 18px -12px rgba(24, 24, 27, 0.14);
+  }
+
+  :root[data-theme="nfo-paper"] .nfo-card-interactive {
+    box-shadow: 0 1px 0 rgba(24, 24, 27, 0.04);
+  }
+
+  :root[data-theme="nfo-paper"] .nfo-card-interactive:hover {
+    background-color: var(--nfo-surface);
+    border-color: var(--nfo-accent);
+    box-shadow: 0 2px 10px -4px rgba(29, 78, 216, 0.18);
+  }
+
+  /* Manual metadata table with hairline grid precision */
+  :root[data-theme="nfo-paper"] .nfo-table {
+    border-color: var(--nfo-border);
+    box-shadow: 0 1px 0 rgba(24, 24, 27, 0.04);
+  }
+
+  :root[data-theme="nfo-paper"] .nfo-table-row {
+    background-color: var(--nfo-surface);
+  }
+
+  /* Editorial stamp-style tags */
+  :root[data-theme="nfo-paper"] .nfo-tag {
+    border-color: var(--nfo-border);
+    color: var(--nfo-text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* Tactile technical specimen code block */
+  :root[data-theme="nfo-paper"] .code-block {
+    border-color: var(--nfo-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      0 1px 2px rgba(24, 24, 27, 0.05);
+  }
+
+  :root[data-theme="nfo-paper"] .code-block-header {
+    border-bottom-color: var(--nfo-border);
+  }
+
+  :root[data-theme="nfo-paper"] .code-block-copy {
+    background-color: var(--nfo-surface);
+    border-color: var(--nfo-border);
+    color: var(--nfo-text-muted);
+  }
+
+  :root[data-theme="nfo-paper"] .code-block-copy:hover {
+    color: var(--nfo-accent);
+    border-color: var(--nfo-accent);
+    background-color: var(--nfo-surface);
+  }
+
+  :root[data-theme="nfo-paper"] .code-block-copy[data-copied="true"] {
+    color: var(--nfo-accent-fg);
+    background-color: var(--nfo-accent);
+    border-color: var(--nfo-accent);
+  }
+
+  /* Editorial manual callout blockquote */
+  :root[data-theme="nfo-paper"] .prose-nfo blockquote {
+    border-top: 1px solid var(--nfo-border-subtle);
+    border-right: 1px solid var(--nfo-border-subtle);
+    border-bottom: 1px solid var(--nfo-border-subtle);
+    border-left: 3px solid var(--nfo-accent);
+    background-color: var(--nfo-surface);
+  }
+
+  /* Crisp table header rule inside articles */
+  :root[data-theme="nfo-paper"] .prose-nfo th {
+    border-bottom: 1.5px solid var(--nfo-border-strong);
+  }
+
+  /* Secondary button reads cleanly on gridded paper */
+  :root[data-theme="nfo-paper"] .nfo-btn-secondary {
+    background-color: var(--nfo-surface);
+  }
+
+  :root[data-theme="nfo-paper"] .nfo-btn-secondary:hover {
+    background-color: var(--nfo-surface);
+    border-color: var(--nfo-accent);
+    color: var(--nfo-accent);
+  }
+
+  /* Floating theme switcher: light archival paper elevation */
+  :root[data-theme="nfo-paper"] .theme-switcher {
+    background-color: var(--nfo-surface-elevated);
+    border-color: var(--nfo-border-strong);
+    box-shadow:
+      0 2px 6px rgba(24, 24, 27, 0.08),
+      0 10px 24px -8px rgba(24, 24, 27, 0.12);
+  }
+
+  :root[data-theme="nfo-paper"] .theme-switcher-btn[aria-pressed="true"] {
+    color: var(--nfo-accent);
+    border-color: var(--nfo-accent);
+    background-color: var(--nfo-surface);
+  }
+
+  :root[data-theme="nfo-paper"] .theme-swatch {
+    border-color: rgba(24, 24, 27, 0.3);
+  }
+}

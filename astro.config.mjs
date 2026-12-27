@@ -1,28 +1,33 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
-import keystatic from '@keystatic/astro';
-import node from '@astrojs/node';
-
-const isStaticBuild = process.env.SKIP_KEYSTATIC === 'true';
+import { shikiCodeBlockWrapper } from './src/lib/shiki-code-blocks.mjs';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://kemicza.com',
   output: 'static',
-  integrations: [
-    react(),
-    ...(isStaticBuild ? [] : [keystatic()])
-  ],
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
   },
-  adapter: isStaticBuild ? undefined : node({
-    mode: 'standalone'
-  }),
+  markdown: {
+    shikiConfig: {
+      themes: {
+        light: 'github-light',
+        dark: 'vitesse-dark',
+      },
+      langAlias: {
+        masm: 'asm',
+        x86: 'asm',
+        x64: 'asm',
+        cs: 'csharp',
+        ps1: 'powershell',
+      },
+      wrap: false,
+      transformers: [shikiCodeBlockWrapper()],
+    },
+  },
   prefetch: {
-    prefetchAll: true
-  }
+    prefetchAll: true,
+  },
 });
-

@@ -1,0 +1,211 @@
+---
+import Layout from '../layouts/Layout.astro';
+import NfoSectionHeader from '../components/NfoSectionHeader.astro';
+import { cvData } from '../data/cv';
+import { siteData } from '../data/site';
+import { CV_COMPACT_BANNER } from '../data/nfo-art';
+---
+
+<Layout
+  title={`CV — ${cvData.name} | ${siteData.brand}`}
+  description={`${cvData.name} — ${cvData.headline}. Structured, print-ready curriculum vitae.`}
+>
+  <div class="cv-document min-w-0">
+    <div class="no-print mb-6 pb-4 border-b border-nfo-border-subtle flex flex-wrap items-center justify-between gap-3">
+      <p class="font-mono text-xs text-nfo-text-muted">
+        Formatted for A4 PDF export &middot; client-anonymized edition
+      </p>
+      <button type="button" id="print-cv-btn" class="nfo-btn-primary">
+        Print / Save PDF
+      </button>
+    </div>
+
+    <header class="mb-8 pb-6 border-b border-nfo-border-strong cv-print-avoid">
+      <div class="nfo-only no-print nfo-banner-wrap mb-3" aria-hidden="true">
+        <pre class="nfo-ascii-banner nfo-ascii-banner--compact">{CV_COMPACT_BANNER}</pre>
+      </div>
+      <p class="nfo-only no-print font-mono text-xs text-nfo-text-dim mb-4 tracking-wide">
+        <span class="text-nfo-accent">$</span> .model tiny
+      </p>
+      <h1 class="font-mono text-3xl sm:text-4xl font-bold text-nfo-heading mb-1.5">
+        {cvData.name}
+      </h1>
+      <p class="font-mono text-base sm:text-lg text-nfo-accent mb-3">
+        {cvData.headline}
+      </p>
+      <div class="clean-only cv-contact-inline flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-xs sm:text-sm text-nfo-text-muted cv-muted">
+        <span>{cvData.location}</span>
+        <a href="https://kemicza.com" class="hover:text-nfo-accent no-underline">
+          kemicza.com
+        </a>
+        <a href="https://github.com/KEMiCZA" target="_blank" rel="noopener noreferrer" class="hover:text-nfo-accent no-underline">
+          github.com/KEMiCZA
+        </a>
+        <a href="https://www.linkedin.com/in/kemal-s-83a70b139/" target="_blank" rel="noopener noreferrer" class="hover:text-nfo-accent no-underline">
+          linkedin.com/in/kemal-s-83a70b139
+        </a>
+        <a href="mailto:kemicza@gmail.com" class="hover:text-nfo-accent no-underline">
+          kemicza@gmail.com
+        </a>
+      </div>
+      <div class="nfo-only no-print nfo-table nfo-table--leaders mt-4">
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Location</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">{cvData.location}</span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Web</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">
+            <a href="https://kemicza.com" class="no-underline hover:underline">kemicza.com</a>
+          </span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">GitHub</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">
+            <a href="https://github.com/KEMiCZA" target="_blank" rel="noopener noreferrer" class="no-underline hover:underline">github.com/KEMiCZA</a>
+          </span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">LinkedIn</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">
+            <a href="https://www.linkedin.com/in/kemal-s-83a70b139/" target="_blank" rel="noopener noreferrer" class="no-underline hover:underline">linkedin.com/in/kemal-s-83a70b139</a>
+          </span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Email</span>
+          <span class="nfo-leader nfo-only" aria-hidden="true"></span>
+          <span class="nfo-table-val">
+            <a href="mailto:kemicza@gmail.com" class="no-underline hover:underline">kemicza@gmail.com</a>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <section class="mb-9 cv-print-avoid">
+      <NfoSectionHeader label="PROFILE" class="cv-section-heading" />
+      <p class="text-sm sm:text-base leading-relaxed text-nfo-text max-w-[72ch]">
+        {cvData.profile}
+      </p>
+    </section>
+
+    <section class="mb-9 cv-print-avoid">
+      <NfoSectionHeader label="CORE_STACK" class="cv-section-heading" />
+      <div class="nfo-table">
+        {cvData.coreStack.map((group) => (
+          <div class="nfo-table-row">
+            <span class="nfo-table-key">{group.category}</span>
+            <span class="nfo-table-val text-sm">
+              {group.items.join(' · ')}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-9">
+      <NfoSectionHeader label="EXPERIENCE" class="cv-section-heading" />
+      <div class="space-y-6">
+        {cvData.experience.map((job) => (
+          <article class="cv-experience-item break-inside-avoid nfo-card p-5">
+            <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-2.5">
+              <div class="min-w-0">
+                <h3 class="font-mono text-base sm:text-lg font-bold text-nfo-heading">
+                  {job.role}
+                </h3>
+                <p class="font-mono text-xs sm:text-sm text-nfo-text-muted cv-muted">
+                  {job.sector}
+                </p>
+              </div>
+              <span class="font-mono text-xs font-semibold text-nfo-accent tabular-nums shrink-0">
+                {job.period}
+              </span>
+            </div>
+
+            <ul class="list-disc pl-5 space-y-1.5 text-sm leading-relaxed text-nfo-text">
+              {job.highlights.map((bullet) => (
+                <li>{bullet}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-9 cv-print-avoid">
+      <NfoSectionHeader label="OPEN_SOURCE_&_SCENE" class="cv-section-heading" />
+      <div class="nfo-table">
+        {cvData.openSource.map((item) => (
+          <div class="nfo-table-row">
+            <span class="nfo-table-key">{item.name}</span>
+            <span class="nfo-table-val text-sm">
+              <span>{item.description}</span>
+              {item.url && (
+                <>
+                  {' '}
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-mono text-xs text-nfo-accent hover:text-nfo-accent-hover no-underline"
+                  >
+                    ({item.label ?? item.url})
+                  </a>
+                </>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv-print-avoid">
+      <NfoSectionHeader label="EDUCATION" class="cv-section-heading" />
+      <div class="nfo-table">
+        {cvData.education.map((edu) => (
+          <div class="nfo-table-row">
+            <span class="nfo-table-key">Degree</span>
+            <span class="nfo-table-val text-sm">
+              <strong class="font-semibold text-nfo-heading">{edu.degree}</strong>
+              {' — '}
+              <span>{edu.institution}</span>
+              {' '}
+              <span class="font-mono text-xs text-nfo-text-muted cv-muted tabular-nums">
+                ({edu.period})
+              </span>
+            </span>
+          </div>
+        ))}
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Certifications</span>
+          <span class="nfo-table-val text-sm">
+            {cvData.certifications.map((cert) => cert.name).join(' · ')}
+          </span>
+        </div>
+        <div class="nfo-table-row">
+          <span class="nfo-table-key">Languages</span>
+          <span class="nfo-table-val text-sm">
+            {cvData.languages.map((lang) => `${lang.name} (${lang.level})`).join(' · ')}
+          </span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function initPrintButton() {
+      const btn = document.getElementById('print-cv-btn');
+      if (!btn || btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        window.print();
+      });
+    }
+
+    initPrintButton();
+    document.addEventListener('astro:page-load', initPrintButton);
+  </script>
+</Layout>

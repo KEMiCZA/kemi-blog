@@ -1,0 +1,108 @@
+/* =========================================================================
+ * Theme: Classic Scene .NFO (nfo-amber)
+ * Modernized release-sheet aesthetic: deep charcoal, warm off-white,
+ * muted amber accents, double-rule dividers, razor-sharp 0px geometry.
+ * ========================================================================= */
+
+:root,
+:root[data-theme="nfo-amber"] {
+  color-scheme: dark;
+
+  /* Core surfaces & ink */
+  --nfo-bg: #0d0e11;
+  --nfo-surface: #13151a;
+  --nfo-surface-elevated: #1a1d24;
+  --nfo-text: #e5e5e0;
+  --nfo-text-muted: #a8a69e;
+  --nfo-text-dim: #8a877d;
+  --nfo-heading: #f2f0e8;
+
+  /* Amber accent */
+  --nfo-accent: #d99b26;
+  --nfo-accent-hover: #eab340;
+  --nfo-accent-fg: #0d0e11;
+
+  /* Hairlines & borders */
+  --nfo-border: #2a2d35;
+  --nfo-border-strong: #4b473b;
+  --nfo-border-subtle: #1e2128;
+
+  /* Code blocks & inline code (paired with Shiki vitesse-dark) */
+  --nfo-code-bg: #0a0b0e;
+  --nfo-code-header-bg: #15171d;
+  --nfo-inline-code-bg: #1d1f26;
+  --nfo-inline-code-text: #e9ba5b;
+
+  /* Scrollbar (>= 3:1 against track and code background) */
+  --nfo-scrollbar-thumb: #636773;
+  --nfo-scrollbar-track: #13151a;
+
+  /* Text selection */
+  --nfo-selection-bg: #d99b26;
+  --nfo-selection-text: #0d0e11;
+
+  /* Typography */
+  --nfo-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --nfo-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Geometry & structural rhythm */
+  --nfo-radius: 0px;
+  --nfo-section-border-style: 3px double #4b473b;
+  --nfo-table-pad-y: 0.6rem;
+  --nfo-table-pad-x: 0.875rem;
+}
+
+/* Screen-only theme refinements (leaves A4 @media print untouched) */
+@media screen {
+  :root[data-theme="nfo-amber"] .site-header {
+    border-bottom: 3px double var(--nfo-border-strong);
+  }
+
+  :root[data-theme="nfo-amber"] .site-header nav a[aria-current="page"] {
+    color: var(--nfo-accent);
+    border-bottom-color: var(--nfo-accent);
+    box-shadow: inset 0 -1px 0 var(--nfo-accent);
+  }
+
+  :root[data-theme="nfo-amber"] .site-header nav a:hover {
+    color: var(--nfo-accent-hover);
+    border-bottom-color: var(--nfo-accent-hover);
+  }
+
+  :root[data-theme="nfo-amber"] .site-footer {
+    border-top-color: var(--nfo-border-strong);
+  }
+
+  :root[data-theme="nfo-amber"] .nfo-card {
+    border-color: var(--nfo-border);
+    border-top: 2px solid var(--nfo-accent);
+  }
+
+  :root[data-theme="nfo-amber"] .cv-experience-item {
+    border-top: 1px solid var(--nfo-border);
+    border-left: 2px solid var(--nfo-accent);
+  }
+
+  :root[data-theme="nfo-amber"] .nfo-table {
+    border-color: var(--nfo-border);
+    border-top-color: var(--nfo-border-strong);
+  }
+
+  :root[data-theme="nfo-amber"] .nfo-card-interactive:hover {
+    border-color: var(--nfo-accent);
+  }
+
+  :root[data-theme="nfo-amber"] .code-block-header {
+    border-bottom-color: var(--nfo-border);
+  }
+
+  :root[data-theme="nfo-amber"] :focus-visible {
+    outline: 2px solid var(--nfo-accent);
+    outline-offset: 2px;
+  }
+
+  :root[data-theme="nfo-amber"] .theme-switcher {
+    border-color: var(--nfo-border-strong);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+}
