@@ -1,5 +1,6 @@
 /* =========================================================================
- * Authentic .NFO Layout Mode (:root[data-layout="nfo"])
+ * Authentic Scene .NFO Layout Mode (:root[data-layout="nfo"])
+ * Inspired by classic CP437 shaded ASCII art release sheets (iks!ttn / TiTAN).
  * Strictly scoped to @media screen so clean mode and A4 @media print
  * remain completely untouched.
  * ========================================================================= */
@@ -17,67 +18,228 @@
   }
 
   /* -----------------------------------------------------------------------
-   * Outer Document Frame (max-width: 820px, double border, top file bar)
+   * Palette-specific CP437 shade tokens
+   * ----------------------------------------------------------------------- */
+  :root[data-layout="nfo"][data-theme="nfo-amber"] {
+    --nfo-art-ink: #e5a938;
+    --nfo-art-footer-ink: #a8863d;
+    --nfo-rail-solid: #7d6330;
+    --nfo-rail-mid: rgba(217, 155, 38, 0.28);
+    --nfo-rail-light: rgba(217, 155, 38, 0.11);
+    --nfo-wing-color: #a68236;
+  }
+
+  :root[data-layout="nfo"],
+  :root[data-layout="nfo"][data-theme="nfo-paper"] {
+    --nfo-art-ink: #18181b;
+    --nfo-art-footer-ink: #3f3f46;
+    --nfo-rail-solid: #27272a;
+    --nfo-rail-mid: rgba(24, 24, 27, 0.22);
+    --nfo-rail-light: rgba(24, 24, 27, 0.08);
+    --nfo-wing-color: #27272a;
+  }
+
+  /* Keep nfo-ghost strictly monochrome at rest */
+  :root[data-layout="nfo"][data-theme="nfo-ghost"] {
+    --nfo-art-ink: #e4e4e7;
+    --nfo-art-footer-ink: #71717a;
+    --nfo-rail-solid: #52525b;
+    --nfo-rail-mid: rgba(161, 161, 170, 0.24);
+    --nfo-rail-light: rgba(161, 161, 170, 0.09);
+    --nfo-wing-color: #71717a;
+  }
+
+  /* -----------------------------------------------------------------------
+   * Outer Release-Sheet Frame with CP437 Shaded Side-Rails (██▓░ ... ░▓██)
    * ----------------------------------------------------------------------- */
   :root[data-layout="nfo"] body {
     font-family: var(--nfo-font-mono);
-    padding: 0.625rem 0.5rem 5.5rem;
+    padding: 0.625rem 0.5rem 2.5rem;
+  }
+
+  :root[data-layout="nfo"] body:has(.theme-switcher) {
+    padding-bottom: 5.5rem;
   }
 
   @media (min-width: 640px) {
     :root[data-layout="nfo"] body {
-      padding: 1.5rem 1rem 5rem;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    :root[data-layout="nfo"] body:has(.theme-switcher) {
+      padding-bottom: 5rem;
     }
   }
 
   :root[data-layout="nfo"] .site-shell {
-    max-width: 820px;
+    position: relative;
+    max-width: 840px;
     min-height: auto;
     padding: 0;
-    border: 3px double var(--nfo-border-strong);
+    border-top: 2px solid var(--nfo-rail-solid);
+    border-bottom: 2px solid var(--nfo-rail-solid);
+    border-left: 3px solid var(--nfo-rail-solid);
+    border-right: 3px solid var(--nfo-rail-solid);
     background-color: var(--nfo-surface);
   }
 
+  @media (min-width: 640px) {
+    :root[data-layout="nfo"] .site-shell {
+      border-left: 1px solid var(--nfo-border-strong);
+      border-right: 1px solid var(--nfo-border-strong);
+    }
+
+    /* Left & right CP437 3-step vertical shade pillars (█▓░ / ░▓█) */
+    :root[data-layout="nfo"] .site-shell::before,
+    :root[data-layout="nfo"] .site-shell::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 12px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    :root[data-layout="nfo"] .site-shell::before {
+      left: 0;
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0 2px,
+          rgba(0, 0, 0, 0.22) 2px 4px
+        ),
+        linear-gradient(
+          to right,
+          var(--nfo-rail-solid) 0 4px,
+          var(--nfo-rail-mid) 4px 8px,
+          var(--nfo-rail-light) 8px 12px
+        );
+    }
+
+    :root[data-layout="nfo"] .site-shell::after {
+      right: 0;
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0 2px,
+          rgba(0, 0, 0, 0.22) 2px 4px
+        ),
+        linear-gradient(
+          to left,
+          var(--nfo-rail-solid) 0 4px,
+          var(--nfo-rail-mid) 4px 8px,
+          var(--nfo-rail-light) 8px 12px
+        );
+    }
+
+    :root[data-layout="nfo"][data-theme="nfo-paper"] .site-shell::before {
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0 2px,
+          rgba(246, 244, 239, 0.45) 2px 4px
+        ),
+        linear-gradient(
+          to right,
+          var(--nfo-rail-solid) 0 4px,
+          var(--nfo-rail-mid) 4px 8px,
+          var(--nfo-rail-light) 8px 12px
+        );
+    }
+
+    :root[data-layout="nfo"][data-theme="nfo-paper"] .site-shell::after {
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0 2px,
+          rgba(246, 244, 239, 0.45) 2px 4px
+        ),
+        linear-gradient(
+          to left,
+          var(--nfo-rail-solid) 0 4px,
+          var(--nfo-rail-mid) 4px 8px,
+          var(--nfo-rail-light) 8px 12px
+        );
+    }
+  }
+
+  :root[data-layout="nfo"][data-theme="nfo-paper"] .site-shell {
+    box-shadow:
+      0 1px 0 rgba(24, 24, 27, 0.08),
+      0 14px 36px -18px rgba(24, 24, 27, 0.22);
+  }
+
+  /* -----------------------------------------------------------------------
+   * Top Release-Sheet File Bar (░░▒▒▓▓█▀ KEMICZA.NFO ··· ▀█▓▓▒▒░░)
+   * ----------------------------------------------------------------------- */
   :root[data-layout="nfo"] .nfo-file-bar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.25rem 0.75rem;
-    padding: 0.45rem 1rem;
+    gap: 0.5rem;
+    padding: 0.45rem 0.85rem;
     border-bottom: 1px solid var(--nfo-border-strong);
     background-color: var(--nfo-surface-elevated);
     font-family: var(--nfo-font-mono);
     font-size: 0.6875rem;
-    line-height: 1.3;
+    line-height: 1.2;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--nfo-text-muted);
+    font-variant-ligatures: none;
+  }
+
+  :root[data-layout="nfo"] .nfo-file-bar-wing {
+    display: none;
+    flex-shrink: 0;
+    letter-spacing: 0;
+    color: var(--nfo-wing-color);
+    user-select: none;
+  }
+
+  @media (min-width: 540px) {
+    :root[data-layout="nfo"] .nfo-file-bar-wing {
+      display: inline-block;
+    }
   }
 
   :root[data-layout="nfo"] .nfo-file-bar-name {
+    flex-shrink: 0;
     font-weight: 700;
     color: var(--nfo-heading);
   }
 
-  :root[data-layout="nfo"] .nfo-file-bar-meta {
-    color: var(--nfo-text-dim);
+  :root[data-layout="nfo"] .nfo-file-bar-rule {
+    display: block;
+    flex: 1 1 1rem;
+    min-width: 0.75rem;
+    border-bottom: 1px dotted var(--nfo-text-dim);
+    opacity: 0.55;
   }
 
+  :root[data-layout="nfo"] .nfo-file-bar-meta {
+    flex-shrink: 0;
+    color: var(--nfo-text-dim);
+    white-space: nowrap;
+  }
+
+  /* Inner section spacing accounting for 12px side-rails on >= 640px */
   :root[data-layout="nfo"] .site-shell > .site-header {
-    padding: 1.25rem 1rem 1rem;
-    margin-bottom: 1.75rem;
+    padding: 1.15rem 0.9rem 0.95rem;
+    margin-bottom: 1.65rem;
     border-bottom: 1px solid var(--nfo-border);
   }
 
   :root[data-layout="nfo"] .site-shell > main {
-    padding-inline: 1rem;
+    padding-inline: 0.9rem;
   }
 
   :root[data-layout="nfo"] .site-shell > .site-footer {
-    margin-top: 2.5rem;
-    padding: 1rem 1rem 1.35rem;
-    border-top: 1px solid var(--nfo-border-strong);
+    margin-top: 2.25rem;
+    padding: 0.95rem 0.9rem 0.85rem;
+    border-top: 1px solid var(--nfo-border);
   }
 
   @media (min-width: 640px) {
@@ -86,15 +248,15 @@
     }
 
     :root[data-layout="nfo"] .site-shell > .site-header {
-      padding-inline: 1.75rem;
+      padding-inline: 2rem;
     }
 
     :root[data-layout="nfo"] .site-shell > main {
-      padding-inline: 1.75rem;
+      padding-inline: 2rem;
     }
 
     :root[data-layout="nfo"] .site-shell > .site-footer {
-      padding-inline: 1.75rem;
+      padding-inline: 2rem;
     }
   }
 
@@ -104,99 +266,131 @@
     }
 
     :root[data-layout="nfo"] .site-shell > .site-header {
-      padding-inline: 2.25rem;
+      padding-inline: 2.5rem;
     }
 
     :root[data-layout="nfo"] .site-shell > main {
-      padding-inline: 2.25rem;
+      padding-inline: 2.5rem;
     }
 
     :root[data-layout="nfo"] .site-shell > .site-footer {
-      padding-inline: 2.25rem;
+      padding-inline: 2.5rem;
     }
   }
 
-  /* Theme-specific frame nuance */
-  :root[data-layout="nfo"][data-theme="nfo-paper"] .site-shell {
-    box-shadow:
-      0 1px 0 rgba(24, 24, 27, 0.08),
-      0 12px 32px -18px rgba(24, 24, 27, 0.22);
-  }
-
-  :root[data-layout="nfo"][data-theme="nfo-amber"] .site-shell {
-    border-color: #6e5a33;
-  }
-
-  :root[data-layout="nfo"][data-theme="nfo-amber"] .nfo-file-bar {
-    border-bottom-color: #6e5a33;
-  }
-
   /* -----------------------------------------------------------------------
-   * Fluid ASCII Wordmark
+   * Fluid CP437 Shaded ASCII Wordmarks & Footer Sign-Off
+   * Tight line-height (1.05) fuses ▄ ▀ █ ▓ ▒ ░ blocks cleanly.
    * ----------------------------------------------------------------------- */
   :root[data-layout="nfo"] .nfo-banner-wrap {
     max-width: 100%;
     overflow: hidden;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dotted var(--nfo-border-strong);
   }
 
   :root[data-layout="nfo"] .nfo-ascii-banner {
     font-family: var(--nfo-font-mono);
-    font-size: clamp(0.38rem, 1.9vw, 0.85rem);
-    line-height: 1.1;
+    font-size: clamp(0.32rem, 1.32vw, 0.72rem);
+    line-height: 1.06;
+    letter-spacing: 0;
+    font-variant-ligatures: none;
     overflow: hidden;
     user-select: none;
-    margin: 0;
+    margin: 0 auto;
+    width: fit-content;
+    max-width: 100%;
     padding: 0;
     white-space: pre;
     background: transparent;
-    color: var(--nfo-accent);
+    color: var(--nfo-art-ink);
   }
 
   :root[data-layout="nfo"] .nfo-ascii-banner--compact {
-    font-size: clamp(0.48rem, 2.2vw, 0.78rem);
-    line-height: 1.15;
+    font-size: clamp(0.4rem, 1.65vw, 0.78rem);
+    line-height: 1.08;
+    margin-inline: 0;
   }
 
-  :root[data-layout="nfo"][data-theme="nfo-paper"] .nfo-ascii-banner {
-    color: var(--nfo-heading);
+  /* Bottom NFO sign-off cap */
+  :root[data-layout="nfo"] .nfo-footer-art {
+    padding: 0.5rem 0.75rem 1.15rem;
+    overflow: hidden;
   }
 
-  /* Keep nfo-ghost strictly monochrome at rest */
-  :root[data-layout="nfo"][data-theme="nfo-ghost"] .nfo-ascii-banner {
-    color: var(--nfo-heading);
+  @media (min-width: 640px) {
+    :root[data-layout="nfo"] .nfo-footer-art {
+      padding: 0.5rem 1.75rem 1.25rem;
+    }
+  }
+
+  :root[data-layout="nfo"] .nfo-ascii-footer {
+    font-family: var(--nfo-font-mono);
+    font-size: clamp(0.32rem, 1.35vw, 0.74rem);
+    line-height: 1.06;
+    letter-spacing: 0;
+    font-variant-ligatures: none;
+    margin: 0 auto;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0;
+    white-space: pre;
+    user-select: none;
+    background: transparent;
+    color: var(--nfo-art-footer-ink);
   }
 
   /* -----------------------------------------------------------------------
-   * Responsive Box-Drawing Section Headers (╔══[ LABEL ]══════╗)
+   * Sculpted Scene Section Headers (░░▒▒▓▓█▀ [ LABEL ] ─── ▄▓▄ ▀█▓▓▒▒░░)
    * ----------------------------------------------------------------------- */
   :root[data-layout="nfo"] .nfo-section-heading {
     display: flex;
     align-items: center;
+    gap: 0.35rem;
     width: 100%;
     min-width: 0;
     border-bottom: none;
     padding-bottom: 0;
     margin-bottom: 1.15rem;
     font-family: var(--nfo-font-mono);
-    font-size: clamp(0.72rem, 3vw, 0.875rem);
+    font-size: clamp(0.7rem, 2.6vw, 0.875rem);
     font-weight: 700;
     letter-spacing: 0.06em;
-    line-height: 1.2;
+    line-height: 1.15;
+    font-variant-ligatures: none;
+  }
+
+  :root[data-layout="nfo"] .nfo-box-left,
+  :root[data-layout="nfo"] .nfo-box-right,
+  :root[data-layout="nfo"] .nfo-box-spark {
+    display: inline-block;
+    flex-shrink: 0;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1;
+    color: var(--nfo-wing-color);
+    user-select: none;
   }
 
   :root[data-layout="nfo"] .nfo-box-left,
   :root[data-layout="nfo"] .nfo-box-right {
-    display: inline-block;
-    flex-shrink: 0;
-    font-weight: 400;
-    line-height: 1;
-    color: var(--nfo-border-strong);
-    user-select: none;
+    font-size: clamp(0.55rem, 1.7vw, 0.8rem);
+  }
+
+  :root[data-layout="nfo"] .nfo-box-spark {
+    display: none;
+    font-size: 0.65rem;
+  }
+
+  @media (min-width: 520px) {
+    :root[data-layout="nfo"] .nfo-box-spark {
+      display: inline-block;
+    }
   }
 
   :root[data-layout="nfo"] .nfo-box-label {
     flex-shrink: 0;
-    padding-inline: 0.35rem;
+    padding-inline: 0.15rem;
     color: var(--nfo-heading);
     white-space: nowrap;
   }
@@ -204,41 +398,11 @@
   :root[data-layout="nfo"] .nfo-box-rule {
     display: block;
     flex: 1 1 0%;
-    min-width: 0.5rem;
+    min-width: 0.4rem;
     height: 4px;
-    border-top: 1px solid var(--nfo-border-strong);
-    border-bottom: 1px solid var(--nfo-border-strong);
+    border-top: 1px solid var(--nfo-wing-color);
+    border-bottom: 1px dotted var(--nfo-border-strong);
     user-select: none;
-  }
-
-  :root[data-layout="nfo"][data-theme="nfo-amber"] .nfo-box-left,
-  :root[data-layout="nfo"][data-theme="nfo-amber"] .nfo-box-right {
-    color: #8f7236;
-  }
-
-  :root[data-layout="nfo"][data-theme="nfo-amber"] .nfo-box-rule {
-    border-top-color: #8f7236;
-    border-bottom-color: #8f7236;
-  }
-
-  :root[data-layout="nfo"][data-theme="nfo-paper"] .nfo-box-left,
-  :root[data-layout="nfo"][data-theme="nfo-paper"] .nfo-box-right {
-    color: #18181b;
-  }
-
-  :root[data-layout="nfo"][data-theme="nfo-paper"] .nfo-box-rule {
-    border-top-color: #18181b;
-    border-bottom-color: #18181b;
-  }
-
-  :root[data-layout="nfo"][data-theme="nfo-ghost"] .nfo-box-left,
-  :root[data-layout="nfo"][data-theme="nfo-ghost"] .nfo-box-right {
-    color: #3f3f46;
-  }
-
-  :root[data-layout="nfo"][data-theme="nfo-ghost"] .nfo-box-rule {
-    border-top-color: #3f3f46;
-    border-bottom-color: #3f3f46;
   }
 
   /* Home Latest Posts header wrapper adjustments inside .NFO frame */
@@ -261,7 +425,7 @@
   }
 
   /* -----------------------------------------------------------------------
-   * Monospace-First Typography & Lighter Inner Panels
+   * Monospace-First Typography, Scene Release Cards & Bracket Tags
    * ----------------------------------------------------------------------- */
   :root[data-layout="nfo"] .cv-document,
   :root[data-layout="nfo"] .site-header,
@@ -273,41 +437,62 @@
   /* Keep blog article body prose comfortably readable */
   :root[data-layout="nfo"] .prose-nfo {
     font-family: var(--nfo-font-sans);
+    text-wrap: pretty;
   }
 
-  :root[data-layout="nfo"] .nfo-card {
-    background-color: var(--nfo-bg);
-    border: 1px solid var(--nfo-border);
-    box-shadow: none;
-  }
-
-  :root[data-layout="nfo"][data-theme="nfo-amber"] .nfo-card {
-    border-top: 1px solid var(--nfo-border);
-  }
-
-  :root[data-layout="nfo"][data-theme="nfo-amber"] .cv-experience-item {
-    border-left: 2px solid var(--nfo-accent);
-  }
-
-  :root[data-layout="nfo"][data-theme="nfo-paper"] .nfo-card {
-    background-color: var(--nfo-bg);
-    border-top: 1px solid var(--nfo-border);
-    box-shadow: none;
-  }
-
+  :root[data-layout="nfo"] .nfo-card,
   :root[data-layout="nfo"] .nfo-card-interactive {
     background-color: var(--nfo-bg);
     border: 1px solid var(--nfo-border);
-    box-shadow: none;
+    border-top: 2px solid var(--nfo-rail-solid);
+    box-shadow: inset 0 2px 0 var(--nfo-rail-light);
+  }
+
+  :root[data-layout="nfo"] .nfo-card-interactive:hover {
+    border-color: var(--nfo-accent);
+    border-top-color: var(--nfo-accent);
+  }
+
+  :root[data-layout="nfo"][data-theme="nfo-amber"] .cv-experience-item {
+    border-left: 3px solid var(--nfo-accent);
+  }
+
+  :root[data-layout="nfo"][data-theme="nfo-paper"] .cv-experience-item {
+    border-left: 3px solid var(--nfo-border-strong);
+  }
+
+  :root[data-layout="nfo"][data-theme="nfo-ghost"] .cv-experience-item {
+    border-left: 3px solid var(--nfo-rail-solid);
+  }
+
+  /* Scene NFO bracketed tags: [ TAG ] */
+  :root[data-layout="nfo"] .nfo-tag {
+    background-color: transparent;
+    border-color: var(--nfo-border-subtle);
+    padding: 0.15rem 0.4rem;
+    letter-spacing: 0.04em;
+  }
+
+  :root[data-layout="nfo"] .nfo-tag::before {
+    content: "[";
+    color: var(--nfo-text-dim);
+    margin-right: 0.25rem;
+  }
+
+  :root[data-layout="nfo"] .nfo-tag::after {
+    content: "]";
+    color: var(--nfo-text-dim);
+    margin-left: 0.25rem;
   }
 
   /* -----------------------------------------------------------------------
-   * Dotted-Leader Key-Value Rows
+   * Release-Info Metadata Tables (Left CP437 shade pillar + :: + dotted leaders)
    * ----------------------------------------------------------------------- */
   :root[data-layout="nfo"] .nfo-table {
     background-color: transparent;
     border: 1px solid var(--nfo-border);
-    box-shadow: none;
+    border-left: 3px solid var(--nfo-rail-solid);
+    box-shadow: inset 3px 0 0 var(--nfo-rail-light);
   }
 
   :root[data-layout="nfo"] .nfo-table-row {
@@ -327,6 +512,12 @@
     display: none;
   }
 
+  :root[data-layout="nfo"] .nfo-table--leaders .nfo-table-key::after {
+    content: " ::";
+    color: var(--nfo-text-dim);
+    font-weight: 400;
+  }
+
   @media (min-width: 520px) {
     :root[data-layout="nfo"] .nfo-table--leaders .nfo-table-row {
       flex-direction: row;
@@ -343,7 +534,7 @@
       flex: 1 1 1.5rem;
       min-width: 1.5rem;
       border-bottom: 1px dotted var(--nfo-text-dim);
-      opacity: 0.6;
+      opacity: 0.55;
       transform: translateY(-0.22em);
     }
 

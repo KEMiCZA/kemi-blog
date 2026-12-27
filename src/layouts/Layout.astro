@@ -8,7 +8,11 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import '../styles/global.css';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
+import AmbientBackdrop from '../components/AmbientBackdrop.astro';
 import { siteData } from '../data/site';
+import { NFO_FOOTER_ART } from '../data/nfo-art';
+
+const isDev = import.meta.env.DEV;
 
 interface Props {
   title: string;
@@ -33,43 +37,48 @@ const isActive = (href: string) => {
 ---
 
 <!doctype html>
-<html lang="en" data-theme="nfo-amber" data-layout="nfo">
+<html lang="en" data-theme="nfo-paper" data-layout="nfo">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content={isDev ? 'light dark' : 'light'} />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    <script is:inline>
-      (() => {
-        const validThemes = ['nfo-amber', 'nfo-paper', 'nfo-ghost'];
-        const validLayouts = ['clean', 'nfo'];
-        let savedTheme = 'nfo-amber';
-        let savedLayout = 'nfo';
-        try {
-          const rawTheme = localStorage.getItem('kemicza-theme');
-          if (rawTheme && validThemes.includes(rawTheme)) {
-            savedTheme = rawTheme;
+    {isDev && (
+      <script is:inline>
+        (() => {
+          const validThemes = ['nfo-amber', 'nfo-paper', 'nfo-ghost'];
+          const validLayouts = ['clean', 'nfo'];
+          let savedTheme = 'nfo-paper';
+          let savedLayout = 'nfo';
+          try {
+            const rawTheme = localStorage.getItem('kemicza-theme');
+            if (rawTheme && validThemes.includes(rawTheme)) {
+              savedTheme = rawTheme;
+            }
+            const rawLayout = localStorage.getItem('kemicza-layout');
+            if (rawLayout && validLayouts.includes(rawLayout)) {
+              savedLayout = rawLayout;
+            }
+          } catch {
+            // Ignore storage errors
           }
-          const rawLayout = localStorage.getItem('kemicza-layout');
-          if (rawLayout && validLayouts.includes(rawLayout)) {
-            savedLayout = rawLayout;
-          }
-        } catch {
-          // Ignore storage errors
-        }
-        document.documentElement.dataset.theme = savedTheme;
-        document.documentElement.dataset.layout = savedLayout;
-      })();
-    </script>
+          document.documentElement.dataset.theme = savedTheme;
+          document.documentElement.dataset.layout = savedLayout;
+        })();
+      </script>
+    )}
   </head>
   <body>
-    <div class="site-shell min-h-svh flex flex-col max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8">
+    <div class="site-shell relative z-[2] min-h-svh flex flex-col max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8">
       <div class="nfo-file-bar nfo-only no-print" aria-hidden="true">
+        <span class="nfo-file-bar-wing">░░▒▒▓▓█▀</span>
         <span class="nfo-file-bar-name">KEMICZA.NFO</span>
+        <span class="nfo-file-bar-rule"></span>
         <span class="nfo-file-bar-meta">CP437 // UTF-8 // REV 2026</span>
+        <span class="nfo-file-bar-wing">▀█▓▓▒▒░░</span>
       </div>
       <header class="site-header no-print mb-10 pb-4 border-b border-nfo-border-strong flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <a
@@ -106,17 +115,26 @@ const isActive = (href: string) => {
         <slot />
       </main>
 
-      <footer class="site-footer no-print mt-16 pt-5 pb-16 sm:pb-12 border-t border-nfo-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono text-xs text-nfo-text-dim">
+      <footer class:list={[
+        'site-footer no-print mt-16 pt-5 border-t border-nfo-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono text-xs text-nfo-text-dim',
+        isDev ? 'pb-16 sm:pb-12' : 'pb-6 sm:pb-8',
+      ]}>
         <p>&copy; {new Date().getFullYear()} {siteData.name} &middot; {siteData.domain}</p>
         <div class="flex flex-wrap gap-4">
           <a href="/cv" class="text-nfo-text-muted hover:text-nfo-accent no-underline">CV</a>
           <a href="https://github.com/KEMiCZA" target="_blank" rel="noopener noreferrer" class="text-nfo-text-muted hover:text-nfo-accent no-underline">GitHub</a>
+          <a href="https://x.com/kemicza" target="_blank" rel="noopener noreferrer" class="text-nfo-text-muted hover:text-nfo-accent no-underline">X</a>
           <a href="mailto:kemicza@gmail.com" class="text-nfo-text-muted hover:text-nfo-accent no-underline">Email</a>
         </div>
       </footer>
+
+      <div class="nfo-footer-art nfo-only no-print" aria-hidden="true">
+        <pre class="nfo-ascii-footer">{NFO_FOOTER_ART}</pre>
+      </div>
     </div>
 
-    <ThemeSwitcher />
+    <AmbientBackdrop />
+    {isDev && <ThemeSwitcher />}
 
     <script>
       function bindCopyButtons() {

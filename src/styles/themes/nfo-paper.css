@@ -4,6 +4,7 @@
  * single cobalt blueprint accent (#1d4ed8).
  * ========================================================================= */
 
+:root,
 :root[data-theme="nfo-paper"] {
   color-scheme: light;
 

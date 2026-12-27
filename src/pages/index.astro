@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import NfoSectionHeader from '../components/NfoSectionHeader.astro';
+import NfoAsciiBanner from '../components/NfoAsciiBanner.astro';
 import { getSortedBlogPosts, formatIsoDate } from '../lib/content';
 import { siteData } from '../data/site';
 import { HOME_ASCII_BANNER } from '../data/nfo-art';
@@ -8,10 +9,10 @@ import { HOME_ASCII_BANNER } from '../data/nfo-art';
 const latestPosts = (await getSortedBlogPosts()).slice(0, 3);
 ---
 
-<Layout title={`${siteData.brand} — ${siteData.headline}`}>
+<Layout title={`${siteData.brand} - ${siteData.headline}`}>
   <section class="mb-14 nfo-card p-6 sm:p-8">
     <div class="nfo-only nfo-banner-wrap mb-3" aria-hidden="true">
-      <pre class="nfo-ascii-banner">{HOME_ASCII_BANNER}</pre>
+      <NfoAsciiBanner art={HOME_ASCII_BANNER} />
     </div>
     <p class="font-mono text-xs sm:text-sm text-nfo-text-dim mb-4 tracking-wide">
       <span class="text-nfo-accent">$</span> .model tiny

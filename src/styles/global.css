@@ -3,6 +3,7 @@
 @import "./themes/nfo-paper.css";
 @import "./themes/nfo-ghost.css";
 @import "./nfo-layout.css";
+@import "./ambient.css";
 
 @theme inline {
   --color-nfo-bg: var(--nfo-bg);
@@ -368,6 +369,93 @@
   word-break: break-word;
 }
 
+/* Collapsible disclosures (e.g., long code listings) */
+.prose-nfo details {
+  margin: 1.5rem 0;
+  border: 1px solid var(--nfo-border);
+  border-radius: var(--nfo-radius);
+  background-color: var(--nfo-surface);
+  overflow: hidden;
+}
+
+.prose-nfo details > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.95rem;
+  font-family: var(--nfo-font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--nfo-heading);
+  background-color: var(--nfo-surface-elevated);
+  cursor: pointer;
+  user-select: none;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.prose-nfo details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prose-nfo details > summary::before {
+  content: "";
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  flex-shrink: 0;
+  border-right: 1.75px solid currentColor;
+  border-bottom: 1.75px solid currentColor;
+  transform: rotate(-45deg);
+  color: var(--nfo-accent);
+}
+
+.prose-nfo details[open] > summary {
+  border-bottom: 1px solid var(--nfo-border);
+}
+
+.prose-nfo details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.prose-nfo details > summary:hover {
+  color: var(--nfo-accent);
+}
+
+.prose-nfo details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.prose-nfo details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prose-nfo details > summary::before {
+    transition: transform 180ms ease;
+  }
+
+  .prose-nfo details::details-content {
+    transition: block-size 220ms ease, content-visibility 220ms ease;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.prose-nfo details > :not(summary) {
+  margin-inline: 1rem;
+}
+
+.prose-nfo details > :last-child {
+  margin-bottom: 1rem;
+}
+
+.prose-nfo details > .code-block {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
 /* =========================================================================
  * Mobile-Friendly Shiki Code Blocks (Dual Theme)
  * ========================================================================= */
@@ -580,7 +668,10 @@ pre.astro-code > code {
   .no-print,
   .nfo-only,
   .code-block-copy,
-  .theme-switcher {
+  .theme-switcher,
+  .fx-scroll-progress,
+  .fx-scroll-rulers,
+  .fx-wireframe {
     display: none !important;
   }
 
@@ -601,7 +692,9 @@ pre.astro-code > code {
   .nfo-table,
   .nfo-table-row,
   .nfo-tag,
-  .code-block {
+  .code-block,
+  .prose-nfo details,
+  .prose-nfo details > summary {
     background: #ffffff !important;
     border-color: #d4d4d8 !important;
     box-shadow: none !important;

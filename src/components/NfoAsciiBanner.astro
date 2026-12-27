@@ -1,0 +1,119 @@
+---
+interface Props {
+  art: string;
+  compact?: boolean;
+}
+
+const { art, compact = false } = Astro.props;
+
+interface Token {
+  text: string;
+  bucket?: number;
+}
+
+const BUCKET_COUNT = 20;
+
+// Deterministic spatial-block hash with per-cell variance so characters resolve
+// in organic randomized pixel blocks even before client-side bucket shuffling.
+function hashBlock(row: number, col: number, isTagline: boolean): number {
+  if (isTagline) {
+    // Keep the bottom tagline resolving in the latter half as the logo locks in
+    const blockCol = Math.floor(col / 3);
+    const h = Math.abs((blockCol * 37 + row * 17) ^ (blockCol * 13));
+    return 12 + (h % 8);
+  }
+  const blockRow = Math.floor(row / 2);
+  const blockCol = Math.floor(col / 2);
+  const fineHash = Math.abs((row * 73 + col * 31) ^ (row * 19 + col * 7));
+  // 75% follow a 2x2 pixel block, 25% break off as individual stray pixels
+  const useBlock = fineHash % 4 !== 0;
+  const seed = useBlock
+    ? Math.abs((blockRow * 97 + blockCol * 53) ^ (blockRow * 29 + blockCol * 11))
+    : fineHash;
+  return seed % BUCKET_COUNT;
+}
+
+const lines = art.split('\n');
+const tokenizedLines: Token[][] = lines.map((line, rowIdx) => {
+  const chars = Array.from(line);
+  const isTagline = !compact && rowIdx === lines.length - 1;
+  const tokens: Token[] = [];
+  let i = 0;
+
+  while (i < chars.length) {
+    if (chars[i] === ' ') {
+      let spaceRun = '';
+      while (i < chars.length && chars[i] === ' ') {
+        spaceRun += ' ';
+        i++;
+      }
+      tokens.push({ text: spaceRun });
+      continue;
+    }
+
+    // Group 1-2 adjacent non-space chars that share the same bucket to keep DOM lean
+    const startCol = i;
+    const bucket = hashBlock(rowIdx, startCol, isTagline);
+    let chunk = chars[i];
+    i++;
+
+    const maxChunkLen = isTagline ? 3 : 2;
+    while (
+      i < chars.length &&
+      chars[i] !== ' ' &&
+      chunk.length < maxChunkLen &&
+      hashBlock(rowIdx, i, isTagline) === bucket
+    ) {
+      chunk += chars[i];
+      i++;
+    }
+
+    tokens.push({ text: chunk, bucket });
+  }
+
+  return tokens;
+});
+---
+
+<pre
+  class:list={[
+    'nfo-ascii-banner',
+    compact && 'nfo-ascii-banner--compact',
+  ]}
+  data-ascii-reveal
+>{tokenizedLines.map((tokens, lineIdx) => (
+  <>{tokens.map((token) =>
+    token.bucket !== undefined
+      ? <span class={`nfo-px nfo-px--${token.bucket}`}>{token.text}</span>
+      : token.text
+  )}{lineIdx < tokenizedLines.length - 1 ? '\n' : ''}</>
+))}</pre>
+
+<script is:inline>
+  (() => {
+    const pre = document.currentScript?.previousElementSibling;
+    if (!(pre instanceof HTMLElement) || pre.dataset.shuffled === 'true') return;
+    pre.dataset.shuffled = 'true';
+
+    // Shuffle early (0..11) and late (12..19) delay slots synchronously before first paint
+    // so every load resolves in a fresh random pixel-block order while the tagline lands
+    // smoothly as the logo finishes forming (~0.84s total).
+    const shuffle = (arr) => {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    };
+
+    const early = shuffle(Array.from({ length: 12 }, (_, i) => i * 30));
+    const late = shuffle(Array.from({ length: 8 }, (_, i) => 280 + i * 40));
+    const slots = early.concat(late);
+
+    for (let i = 0; i < slots.length; i++) {
+      pre.style.setProperty(`--px-d-${i}`, `${slots[i]}ms`);
+    }
+  })();
+</script>

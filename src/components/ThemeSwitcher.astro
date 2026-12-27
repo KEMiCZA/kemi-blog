@@ -67,7 +67,7 @@ const themes = [
   function applyTheme(theme: string) {
     const resolved = (VALID_THEMES as readonly string[]).includes(theme)
       ? theme
-      : 'nfo-amber';
+      : 'nfo-paper';
     document.documentElement.dataset.theme = resolved;
     try {
       localStorage.setItem(THEME_KEY, resolved);
@@ -87,11 +87,11 @@ const themes = [
     } catch {
       // Ignore storage failures
     }
-    syncButtons(document.documentElement.dataset.theme || 'nfo-amber', resolved);
+    syncButtons(document.documentElement.dataset.theme || 'nfo-paper', resolved);
   }
 
   function initSwitcher() {
-    const currentTheme = document.documentElement.dataset.theme || 'nfo-amber';
+    const currentTheme = document.documentElement.dataset.theme || 'nfo-paper';
     const currentLayout = document.documentElement.dataset.layout || 'nfo';
     syncButtons(currentTheme, currentLayout);
 
@@ -99,7 +99,7 @@ const themes = [
       if (btn.dataset.bound === 'true') return;
       btn.dataset.bound = 'true';
       btn.addEventListener('click', () => {
-        applyTheme(btn.dataset.themeValue || 'nfo-amber');
+        applyTheme(btn.dataset.themeValue || 'nfo-paper');
       });
     });
 

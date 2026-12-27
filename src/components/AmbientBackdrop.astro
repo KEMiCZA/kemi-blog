@@ -1,0 +1,79 @@
+---
+// Perspective ray x-coordinates along the bottom edge for the wireframe horizon
+const rayBottomXs = [-420, -240, -100, 20, 130, 235, 335, 430, 520, 610, 700, 790, 880, 970, 1065, 1165, 1270, 1380, 1500, 1640, 1820];
+// Perspective horizontal bands (logarithmically spaced toward the horizon at y=0)
+const hLineYs = [4, 10, 18, 29, 43, 61, 84, 113, 149, 194, 250, 318, 400];
+---
+
+<!-- Scroll-Driven Copper Progress Bar & Outer Margin Blueprint Drafting Rulers -->
+<div class="fx-scroll-progress no-print" aria-hidden="true">
+  <span class="fx-scroll-progress-fill"></span>
+</div>
+
+<div class="fx-scroll-rulers no-print" aria-hidden="true">
+  <div class="fx-scroll-ruler fx-scroll-ruler--left">
+    <div class="fx-scroll-ruler-track"></div>
+  </div>
+  <div class="fx-scroll-ruler fx-scroll-ruler--right">
+    <div class="fx-scroll-ruler-track"></div>
+  </div>
+</div>
+
+<!-- Outer-Margin Demoscene Perspective Wireframe Horizon (strictly behind .site-shell) -->
+<div class="fx-wireframe no-print" aria-hidden="true">
+  <svg
+    class="fx-wireframe-svg"
+    viewBox="0 0 1400 420"
+    preserveAspectRatio="none"
+    focusable="false"
+  >
+    <line class="fx-wireframe-horizon" x1="0" y1="2" x2="1400" y2="2" />
+
+    <g class="fx-wireframe-marks">
+      <path d="M 56 26 h 12 M 62 20 v 12" />
+      <path d="M 1332 26 h 12 M 1338 20 v 12" />
+      <path d="M 140 62 h 8 M 144 58 v 8" />
+      <path d="M 1252 62 h 8 M 1256 58 v 8" />
+    </g>
+
+    <g class="fx-wireframe-rays">
+      {rayBottomXs.map((bx) => (
+        <line x1="700" y1="-30" x2={bx} y2="420" />
+      ))}
+    </g>
+
+    <g class="fx-wireframe-hlines">
+      {hLineYs.map((y) => (
+        <line x1="0" y1={y} x2="1400" y2={y} />
+      ))}
+    </g>
+  </svg>
+</div>
+
+<script>
+  function initScrollFallback() {
+    if (CSS.supports('animation-timeline', 'scroll()')) return;
+    if ((window as unknown as Record<string, boolean>).__nfoScrollFallbackBound) return;
+    (window as unknown as Record<string, boolean>).__nfoScrollFallbackBound = true;
+
+    const update = () => {
+      const fill = document.querySelector<HTMLElement>('.fx-scroll-progress-fill');
+      const tracks = document.querySelectorAll<HTMLElement>('.fx-scroll-ruler-track');
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      if (fill) {
+        fill.style.transform = `scaleX(${progress})`;
+      }
+      tracks.forEach((track) => {
+        track.style.transform = `translate3d(0, ${-progress * 240}px, 0)`;
+      });
+    };
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
+
+  initScrollFallback();
+  document.addEventListener('astro:page-load', initScrollFallback);
+</script>

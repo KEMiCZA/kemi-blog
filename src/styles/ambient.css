@@ -1,0 +1,321 @@
+/* =========================================================================
+ * Subtle Demoscene Atmosphere
+ *   1. Scroll-driven copper reading progress hairline + outer margin rulers
+ *   2. Outer-margin perspective wireframe horizon (strictly behind sheet)
+ *   3. Randomized pixel-block fade-in reveal for the CP437 ASCII logo art
+ *
+ * Screen-only, pointer-events: none, compositor-friendly, print-safe.
+ * ========================================================================= */
+
+.fx-scroll-progress,
+.fx-scroll-rulers,
+.fx-wireframe {
+  display: none;
+}
+
+@media screen {
+  /* Theme-aware demoscene accent tokens */
+  :root,
+  :root[data-theme="nfo-paper"] {
+    --fx-copper-edge: #18181b;
+    --fx-copper-mid: #1d4ed8;
+    --fx-copper-glint: #93c5fd;
+    --fx-ruler-tick: rgba(24, 24, 27, 0.22);
+    --fx-ruler-major: rgba(29, 78, 216, 0.48);
+    --fx-wire-ray: rgba(29, 78, 216, 0.16);
+    --fx-wire-hline: rgba(24, 24, 27, 0.11);
+    --fx-wire-horizon: rgba(29, 78, 216, 0.3);
+    --fx-wire-mark: rgba(29, 78, 216, 0.36);
+  }
+
+  :root[data-theme="nfo-amber"] {
+    --fx-copper-edge: #4b473b;
+    --fx-copper-mid: #d99b26;
+    --fx-copper-glint: #fef08a;
+    --fx-ruler-tick: rgba(229, 169, 56, 0.24);
+    --fx-ruler-major: rgba(229, 169, 56, 0.56);
+    --fx-wire-ray: rgba(217, 155, 38, 0.18);
+    --fx-wire-hline: rgba(217, 155, 38, 0.12);
+    --fx-wire-horizon: rgba(229, 169, 56, 0.34);
+    --fx-wire-mark: rgba(229, 169, 56, 0.42);
+  }
+
+  :root[data-theme="nfo-ghost"] {
+    --fx-copper-edge: #27272a;
+    --fx-copper-mid: #4ade80;
+    --fx-copper-glint: #bbf7d0;
+    --fx-ruler-tick: rgba(161, 161, 170, 0.22);
+    --fx-ruler-major: rgba(74, 222, 128, 0.44);
+    --fx-wire-ray: rgba(161, 161, 170, 0.16);
+    --fx-wire-hline: rgba(161, 161, 170, 0.11);
+    --fx-wire-horizon: rgba(74, 222, 128, 0.28);
+    --fx-wire-mark: rgba(74, 222, 128, 0.36);
+  }
+
+  /* =======================================================================
+   * 1. Scroll-Driven Copper Progress Bar + Outer Margin Drafting Rulers
+   * Completely still at rest; reacts smoothly only as you scroll.
+   * ======================================================================= */
+
+  .fx-scroll-progress {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 45;
+    pointer-events: none;
+    background-color: rgba(24, 24, 27, 0.06);
+  }
+
+  .fx-scroll-progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background-image: linear-gradient(
+      to bottom,
+      var(--fx-copper-edge) 0 1px,
+      var(--fx-copper-mid) 1px 2px,
+      var(--fx-copper-glint) 2px 3px
+    );
+    will-change: transform;
+  }
+
+  @media (min-width: 1024px) {
+    .fx-scroll-rulers {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+      contain: strict;
+    }
+
+    .fx-scroll-ruler {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      overflow: hidden;
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 12%,
+        black 88%,
+        transparent 100%
+      );
+    }
+
+    .fx-scroll-ruler--left {
+      left: 10px;
+      border-left: 1px solid var(--fx-ruler-tick);
+    }
+
+    .fx-scroll-ruler--right {
+      right: 10px;
+      border-right: 1px solid var(--fx-ruler-tick);
+    }
+
+    .fx-scroll-ruler-track {
+      position: absolute;
+      inset: 0 0 -280px 0;
+      will-change: transform;
+    }
+
+    /* Minor ticks every 12px + major accent ticks every 96px */
+    .fx-scroll-ruler--left .fx-scroll-ruler-track {
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          var(--fx-ruler-major) 0 1px,
+          transparent 1px 96px
+        ),
+        repeating-linear-gradient(
+          to bottom,
+          var(--fx-ruler-tick) 0 1px,
+          transparent 1px 12px
+        );
+      background-size: 16px 96px, 7px 12px;
+      background-position: left top, left top;
+      background-repeat: repeat-y, repeat-y;
+    }
+
+    .fx-scroll-ruler--right .fx-scroll-ruler-track {
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          var(--fx-ruler-major) 0 1px,
+          transparent 1px 96px
+        ),
+        repeating-linear-gradient(
+          to bottom,
+          var(--fx-ruler-tick) 0 1px,
+          transparent 1px 12px
+        );
+      background-size: 16px 96px, 7px 12px;
+      background-position: right top, right top;
+      background-repeat: repeat-y, repeat-y;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @keyframes fx-grow-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes fx-ruler-parallax {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(0, -240px, 0);
+      }
+    }
+
+    .fx-scroll-progress-fill {
+      animation: fx-grow-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+
+    .fx-scroll-ruler-track {
+      animation: fx-ruler-parallax auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  /* =======================================================================
+   * 2. Outer-Margin Perspective Wireframe Horizon (strictly behind sheet)
+   * ======================================================================= */
+
+  .fx-wireframe {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 46vh;
+    min-height: 260px;
+    max-height: 460px;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    contain: strict;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.75) 28%,
+      black 75%,
+      black 100%
+    );
+  }
+
+  .fx-wireframe-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .fx-wireframe-horizon {
+    stroke: var(--fx-wire-horizon);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .fx-wireframe-rays line {
+    stroke: var(--fx-wire-ray);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .fx-wireframe-hlines line {
+    stroke: var(--fx-wire-hline);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .fx-wireframe-marks path {
+    stroke: var(--fx-wire-mark);
+    stroke-width: 1;
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .fx-wireframe-hlines {
+    transform-box: fill-box;
+    transform-origin: center top;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fx-wireframe-hlines {
+      animation: fx-wireframe-breathe 14s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes fx-wireframe-breathe {
+    from {
+      opacity: 0.72;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 6px, 0);
+    }
+  }
+
+  /* =======================================================================
+   * 3. Randomized Pixel-Block Reveal for CP437 ASCII Logo Art
+   * Pure opacity/color fade (~0.8s total); zero layout shift, zero flash.
+   * ======================================================================= */
+
+  .nfo-px {
+    animation-name: nfo-px-in;
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    animation-fill-mode: both;
+  }
+
+  .nfo-px--0  { animation-delay: var(--px-d-0,  0ms); }
+  .nfo-px--1  { animation-delay: var(--px-d-1,  28ms); }
+  .nfo-px--2  { animation-delay: var(--px-d-2,  56ms); }
+  .nfo-px--3  { animation-delay: var(--px-d-3,  84ms); }
+  .nfo-px--4  { animation-delay: var(--px-d-4,  112ms); }
+  .nfo-px--5  { animation-delay: var(--px-d-5,  140ms); }
+  .nfo-px--6  { animation-delay: var(--px-d-6,  168ms); }
+  .nfo-px--7  { animation-delay: var(--px-d-7,  196ms); }
+  .nfo-px--8  { animation-delay: var(--px-d-8,  224ms); }
+  .nfo-px--9  { animation-delay: var(--px-d-9,  252ms); }
+  .nfo-px--10 { animation-delay: var(--px-d-10, 280ms); }
+  .nfo-px--11 { animation-delay: var(--px-d-11, 308ms); }
+  .nfo-px--12 { animation-delay: var(--px-d-12, 336ms); }
+  .nfo-px--13 { animation-delay: var(--px-d-13, 364ms); }
+  .nfo-px--14 { animation-delay: var(--px-d-14, 392ms); }
+  .nfo-px--15 { animation-delay: var(--px-d-15, 420ms); }
+  .nfo-px--16 { animation-delay: var(--px-d-16, 448ms); }
+  .nfo-px--17 { animation-delay: var(--px-d-17, 476ms); }
+  .nfo-px--18 { animation-delay: var(--px-d-18, 504ms); }
+  .nfo-px--19 { animation-delay: var(--px-d-19, 532ms); }
+
+  @keyframes nfo-px-in {
+    0% {
+      opacity: 0;
+      color: var(--nfo-accent);
+    }
+    38% {
+      opacity: 0.72;
+      color: var(--nfo-accent);
+    }
+    100% {
+      opacity: 1;
+      color: var(--nfo-art-ink);
+    }
+  }
+}
